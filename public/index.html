@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Agent Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Voice Agent Lab</p>
+          <h1>Operator Console</h1>
+        </div>
+        <div class="status">
+          <span class="dot" id="socketDot"></span>
+          <span id="socketStatus">Connecting</span>
+        </div>
+      </header>
+
+      <section class="grid">
+        <aside class="panel config-panel">
+          <div class="panel-head">
+            <h2>Agent Config</h2>
+            <button class="icon-button" id="newAgentButton" title="New agent">+</button>
+          </div>
+          <label>
+            Name
+            <input id="agentName" type="text" placeholder="Concierge" />
+          </label>
+          <label>
+            Prompt
+            <textarea id="agentPrompt" rows="6" placeholder="You are a concise voice assistant..."></textarea>
+          </label>
+          <div class="split">
+            <label>
+              Model
+              <input id="modelName" type="text" value="stub-realtime-llm" />
+            </label>
+            <label>
+              Max tokens
+              <input id="maxTokens" type="number" min="16" max="1024" value="220" />
+            </label>
+          </div>
+          <div class="split">
+            <label>
+              Voice
+              <select id="voiceName"></select>
+            </label>
+            <label>
+              Language
+              <input id="voiceLang" type="text" value="en-US" />
+            </label>
+          </div>
+          <div class="split">
+            <label>
+              Rate
+              <input id="voiceRate" type="number" min="0.5" max="2" step="0.1" value="1" />
+            </label>
+            <label>
+              Pitch
+              <input id="voicePitch" type="number" min="0" max="2" step="0.1" value="1" />
+            </label>
+          </div>
+          <div class="actions">
+            <button id="saveAgentButton">Save</button>
+            <button class="secondary" id="deleteAgentButton">Delete</button>
+          </div>
+          <p class="save-status" id="agentSaveStatus" role="status" aria-live="polite"></p>
+          <div class="config-list">
+            <h3>Saved Configs</h3>
+            <ul id="agentList"></ul>
+          </div>
+        </aside>
+
+        <section class="panel session-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Live Session</h2>
+              <p id="sessionIdLabel">No active session</p>
+            </div>
+            <div class="actions tight">
+              <button id="startSessionButton">Start</button>
+              <button class="secondary" id="endSessionButton">End</button>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="talk-button" id="talkButton" title="Start voice input">●</button>
+            <div>
+              <p class="transport-label" id="listeningLabel">Ready for microphone input</p>
+              <p class="hint" id="speechSupport"></p>
+            </div>
+          </div>
+
+          <label>
+            Transcript
+            <textarea id="transcript" rows="3" placeholder="Speak, or type a transcript and send it."></textarea>
+          </label>
+          <div class="actions">
+            <button id="sendTranscriptButton">Send Transcript</button>
+            <button class="secondary" id="speakTextButton">Speak Text</button>
+            <button class="secondary" id="clearStreamButton">Clear Stream</button>
+          </div>
+
+          <div class="stream" id="stream"></div>
+        </section>
+
+        <section class="panel timeline-panel">
+          <div class="panel-head">
+            <h2>Pipeline Timeline</h2>
+            <button class="secondary" id="refreshHistoryButton">Refresh</button>
+          </div>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+
+        <section class="panel metrics-panel">
+          <div class="panel-head">
+            <h2>Observability</h2>
+            <button class="secondary" id="refreshMetricsButton">Refresh</button>
+          </div>
+          <div class="metrics">
+            <div>
+              <span id="sessionCount">0</span>
+              <p>Sessions</p>
+            </div>
+            <div>
+              <span id="errorCount">0</span>
+              <p>Errors</p>
+            </div>
+            <div>
+              <span id="firstTokenLatency">-</span>
+              <p>Avg first token</p>
+            </div>
+            <div>
+              <span id="pipelineLatency">-</span>
+              <p>Avg pipeline</p>
+            </div>
+          </div>
+          <div class="history">
+            <h3>Recent Sessions</h3>
+            <ul id="recentSessions"></ul>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
