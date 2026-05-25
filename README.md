@@ -10,52 +10,9 @@ This codebase is designed as an interactive sandbox. It uses native browser APIs
 
 Voice Agent Lab utilizes a **Hybrid Client-Server Architecture**. By delegating intensive audio processing to the client's web browser and centralizing state management, persistence, and telemetry on the NestJS backend, it achieves near-zero latency streaming and eliminates the need for expensive audio-streaming backend infra.
 
-### High-Level Data & Event Flow
+## High-Level Data & Event Flow
 
 The diagram below details the real-time interaction between the **Browser Operator Console**, the **NestJS Backend Gateway**, and **MongoDB** during a single voice agent execution cycle.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User
-    participant Browser as Operator Console (Browser)
-    participant Nest as NestJS Server (Gateway + Service)
-    database DB as MongoDB
-
-    Note over User,Browser: Phase 1: Session Setup
-    User->>Browser: Select Agent & Click "Start"
-    Browser->>Nest: Emit "session:start" { agentId }
-    Nest->>DB: Create Session in DB (status: active)
-    Nest-->>Browser: Emit "session:started" { sessionId, agent }
-
-    Note over User,Browser: Phase 2: Speech-to-Text (STT)
-    User->>Browser: Speak into microphone
-    Browser->>Nest: Emit "stt:start"
-    Nest->>DB: Log Event ("stt_started", status: "started")
-    Browser->>Browser: Local SpeechRecognition (Transcribes Audio)
-    Browser->>Nest: Emit "transcript:final" { transcript }
-    Nest->>DB: Append Transcript & Create User Message
-    Nest->>DB: Log Event ("stt_completed", status: "completed")
-
-    Note over User,Nest: Phase 3: LLM Streaming
-    Nest->>Nest: Initialize PipelineService (Stub LLM)
-    Nest->>DB: Log Event ("llm_streaming", status: "started")
-    loop For each word chunk
-        Nest->>Nest: 45ms synthetic delay (simulates token output)
-        Nest-->>Browser: Emit "llm:chunk" { chunk, tokenIndex }
-        Browser->>Browser: Render chunk in Live Stream UI
-        Note over Nest,Browser: First chunk triggers TTFT metric
-        Nest->>DB: Log Metric ("first_token_latency_ms")
-    end
-    Nest->>DB: Log Message (assistant) & Log Metric ("total_pipeline_latency_ms")
-    Nest->>DB: Log Event ("llm_completed", status: "completed")
-
-    Note over Nest,Browser: Phase 4: Text-to-Speech (TTS)
-    Nest->>DB: Log Event ("tts_generated", status: "completed")
-    Nest-->>Browser: Emit "tts:speak" { text, voiceSettings }
-    Browser->>Browser: Local SpeechSynthesis (Plays Audio)
-    Nest-->>Browser: Emit "metrics:update" { aggregation }
-```
 
 ### Component Breakdown
 
